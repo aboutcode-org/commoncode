@@ -7,6 +7,8 @@
 #
 
 from datetime import datetime
+from datetime import datetime
+from datetime import timezone
 
 from commoncode.testcase import FileBasedTesting
 from commoncode.timeutils import UTC
@@ -34,7 +36,7 @@ class TestTimeStamp(FileBasedTesting):
         self.assertRaises(AttributeError, time2tstamp, 1)
 
     def test_time2tstamp_tstamp2time_is_idempotent(self):
-        dt = datetime.utcnow()
+        dt = datetime.now(timezone.utc).replace(tzinfo=None)
         ts = time2tstamp(dt)
         dt_from_ts = tstamp2time(ts)
         assert dt_from_ts == dt
