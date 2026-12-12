@@ -13,13 +13,14 @@ from os.path import exists
 from os.path import join
 
 import attr
-
+import pytest
 from commoncode.fileutils import parent_directory
 from commoncode.resource import Codebase
 from commoncode.resource import Resource
 from commoncode.resource import VirtualCodebase
 from commoncode.resource import depth_walk
 from commoncode.testcase import FileBasedTesting
+from commoncode.testcase import FileDrivenTesting
 from commoncode.testcase import check_against_expected_json_file
 
 
@@ -1465,53 +1466,25 @@ class TestVirtualCodebaseCreation(FileBasedTesting):
         walked_paths = [r.path for r in vc.walk()]
         assert paths == walked_paths
 
-
-class TestResource(FileBasedTesting):
+class TestResource(FileDrivenTesting):
     test_data_dir = join(dirname(__file__), "data")
 
-    def test_Resource_extracted_to_extracted_from(self):
-        test_file = self.get_test_loc("resource/resource/test-extracted-from-to.json")
-        codebase = VirtualCodebase(location=test_file)
-        results = []
-        for r in codebase.walk(topdown=True):
-            extracted_to = r.extracted_to(codebase)
-            extracted_from = r.extracted_from(codebase)
+    @pytest.fixture
+    def codebase(self):
+        test_file = self.get_test_loc(
+            "resource/resource/test-extracted-from-to.json"
+        )
+        return VirtualCodebase(location=test_file)
 
-            extracted_to_path = extracted_to and extracted_to.path
-            extracted_from_path = extracted_from and extracted_from.path
-            results.append((r.path, extracted_to_path, extracted_from_path))
-
-        expected = [
-            (
-                "test",
-                None,
-                None,
-            ),
-            (
-                "test/c",
-                None,
-                None,
-            ),
-            (
-                "test/foo.tar.gz",
-                "test/foo.tar.gz-extract",
-                None,
-            ),
-            (
-                "test/foo.tar.gz-extract",
-                None,
-                "test/foo.tar.gz",
-            ),
-            (
-                "test/foo.tar.gz-extract/foo",
-                None,
-                "test/foo.tar.gz",
-            ),
-            (
-                "test/foo.tar.gz-extract/foo/a",
-                None,
-                "test/foo.tar.gz",
-            ),
+    @pytest.mark.parametrize(
+        "path, expected_to, expected_from",
+        [
+            ("test", None, None),
+            ("test/c", None, None),
+            ("test/foo.tar.gz", "test/foo.tar.gz-extract", None),
+            ("test/foo.tar.gz-extract", None, "test/foo.tar.gz"),
+            ("test/foo.tar.gz-extract/foo", None, "test/foo.tar.gz"),
+            ("test/foo.tar.gz-extract/foo/a", None, "test/foo.tar.gz"),
             (
                 "test/foo.tar.gz-extract/foo/bar.tar.gz",
                 "test/foo.tar.gz-extract/foo/bar.tar.gz-extract",
@@ -1532,14 +1505,22 @@ class TestResource(FileBasedTesting):
                 None,
                 "test/foo.tar.gz-extract/foo/bar.tar.gz",
             ),
-        ]
-        assert results == expected
+        ],
+    )
+    def test_Resource_extracted_to_extracted_from(
+        self, codebase, path, expected_to, expected_from
+    ):
+        resource = codebase.get_resource(path)
+        assert resource is not None
 
-    def test_virtualcode_Resource_can_walk(self):
-        test_file = self.get_test_loc("resource/resource/test-extracted-from-to.json")
-        codebase = VirtualCodebase(location=test_file)
+        extracted_to = resource.extracted_to(codebase)
+        extracted_from = resource.extracted_from(codebase)
+
+        assert (extracted_to and extracted_to.path) == expected_to
+        assert (extracted_from and extracted_from.path) == expected_from
+
+    def test_virtualcode_Resource_can_walk(self, codebase):
         results = [r.path for r in codebase.walk(topdown=True)]
-
         expected = [
             "test",
             "test/c",
@@ -1552,5 +1533,4 @@ class TestResource(FileBasedTesting):
             "test/foo.tar.gz-extract/foo/bar.tar.gz-extract/bar",
             "test/foo.tar.gz-extract/foo/bar.tar.gz-extract/bar/b",
         ]
-
         assert results == expected
