@@ -14,6 +14,17 @@ from commoncode import testcase
 
 
 class TestDate(testcase.FileBasedTesting):
+    def test_secs_from_epoch_preserves_offset_after_fraction(self):
+        assert commoncode.date.secs_from_epoch("1970-01-01 05:30:00.123456789+05:30") == 0
+        assert commoncode.date.secs_from_epoch("1969-12-31 20:29:59.999999-03:30") == -1
+
+    def test_secs_from_epoch_round_trips_aware_isoformat(self):
+        value = datetime.fromisoformat("1970-01-01T05:45:00+05:45")
+        assert commoncode.date.secs_from_epoch(commoncode.date.isoformat(value)) == 0
+
+    def test_secs_from_epoch_keeps_naive_timestamps_in_utc(self):
+        assert commoncode.date.secs_from_epoch("1969-12-31 23:59:59.999999999") == -1
+
     def test_secs_from_epoch_can_handle_micro_and_nano_secs(self):
         test_file = self.get_temp_file()
         open(test_file, "w").close()
