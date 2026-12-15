@@ -7,6 +7,7 @@
 #
 
 from datetime import datetime
+from datetime import timezone
 
 from commoncode.testcase import FileBasedTesting
 from commoncode.timeutils import UTC
@@ -189,6 +190,17 @@ class TestTimeStamp(FileBasedTesting):
             )
             == dt_from_ts
         )
+
+    def test_utc_offset_round_trip(self):
+        for path_safe in (True, False):
+            for microsecond in (0, 123456):
+                with self.subTest(path_safe=path_safe, microsecond=microsecond):
+                    dt = datetime(2024, 2, 29, 12, 34, 56, microsecond, tzinfo=timezone.utc)
+                    stamp = time2tstamp(dt, path_safe=path_safe)
+                    self.assertEqual(tstamp2time(stamp), dt.replace(tzinfo=UTC()))
+
+    def test_tstamp2time_rejects_non_utc_offset(self):
+        self.assertRaises(ValueError, tstamp2time, "2024-02-29T12:34:56+05:30")
 
     def test_tstamp2time_raise(self):
         self.assertRaises(ValueError, tstamp2time, "201011A12T13:14:15Z")
