@@ -74,6 +74,9 @@ def tstamp2time(stamp):
     # normalize
     dt_ms = stamp.strip().replace("Z", "").replace(":", "")
 
+    if dt_ms.endswith("+0000"):
+        dt_ms = dt_ms[:-5]
+
     dt_ms = dt_ms.split(".")
     isodatim = dt_ms[0]
     datim = datetime.strptime(isodatim, tformat)
