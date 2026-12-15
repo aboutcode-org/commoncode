@@ -8,6 +8,7 @@
 
 import calendar
 import os
+import re
 from datetime import datetime
 
 
@@ -34,7 +35,12 @@ def get_file_mtime(location, iso=True):
 
 def secs_from_epoch(d):
     """
-    Return a number of seconds since epoch for a date time stamp
+    Return whole seconds since the epoch, treating naive timestamps as UTC.
     """
-    # FIXME: what does this do?
-    return calendar.timegm(datetime.strptime(d.split(".")[0], "%Y-%m-%d %H:%M:%S").timetuple())
+    # Drop fractional seconds without discarding a following UTC offset.
+    timestamp = re.sub(r"(:\d{1,2}:\d{1,2})\.\d+", r"\1", d, count=1)
+    try:
+        parsed = datetime.strptime(timestamp, "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        parsed = datetime.strptime(timestamp, "%Y-%m-%d %H:%M:%S%z")
+    return calendar.timegm(parsed.utctimetuple())
