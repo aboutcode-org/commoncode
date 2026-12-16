@@ -206,3 +206,13 @@ class TestTimeStamp(FileBasedTesting):
                 with self.subTest(fraction=fraction, prefix=prefix):
                     result = tstamp2time(f"{prefix}.{fraction}Z")
                     assert result.microsecond == expected
+
+    def test_tstamp2time_raises_on_invalid_fractional_seconds(self):
+        for stamp in (
+            "2024-02-29T12:34:56.123456+05:30",
+            "2024-02-29T12:34:56.123456-05:00",
+            "20240229T123456.123456+0530",
+            "2024-02-29T12:34:56.1234567abcZ",
+        ):
+            with self.subTest(stamp=stamp):
+                self.assertRaises(ValueError, tstamp2time, stamp)

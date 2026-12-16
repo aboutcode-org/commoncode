@@ -86,6 +86,8 @@ def tstamp2time(stamp):
     except Exception:
         microsec = None
     if microsec:
+        if not (microsec.isascii() and microsec.isdigit()):
+            raise ValueError(f"Invalid fractional seconds: {microsec!r}")
         microsec = int(microsec.ljust(6, "0")[:6])
         if 0 <= microsec <= 999999:
             datim = datim.replace(microsecond=microsec)
