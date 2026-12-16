@@ -577,7 +577,7 @@ def _validate_option_dependencies(ctx, param, value, other_option_names, require
     for oname in other_option_names:
         oparam = oparams_by_name.get(oname)
         if not oparam:
-            missing_onames.append(oparam)
+            missing_onames.append(oname)
         else:
             oparams.append(oparam)
 
@@ -594,10 +594,10 @@ def _validate_option_dependencies(ctx, param, value, other_option_names, require
         opt = param.opts[-1]
         oopts = [oparam.opts[-1] for oparam in oparams]
         omopts = ["--" + oname.replace("_", "-") for oname in missing_onames]
-        oopts.extend(omopts)
-        oopts = ", ".join(oopts)
+        all_opts = ", ".join(oopts + omopts)
+        omopts = ", ".join(omopts)
         msg = (
-            "The option %(opt)s requires the option(s) %(all_opts)s."
+            "The option %(opt)s requires the option(s) %(all_opts)s "
             "and is missing %(omopts)s. "
             "You must set all of these options if you use this option." % locals()
         )
