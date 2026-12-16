@@ -192,3 +192,27 @@ class TestTimeStamp(FileBasedTesting):
 
     def test_tstamp2time_raise(self):
         self.assertRaises(ValueError, tstamp2time, "201011A12T13:14:15Z")
+
+    def test_tstamp2time_scales_fractional_seconds(self):
+        for fraction, expected in (
+            ("1", 100000),
+            ("12", 120000),
+            ("123", 123000),
+            ("001", 1000),
+            ("123456", 123456),
+            ("1234567", 123456),
+        ):
+            for prefix in ("2010-11-12T13:14:15", "20101112T131415"):
+                with self.subTest(fraction=fraction, prefix=prefix):
+                    result = tstamp2time(f"{prefix}.{fraction}Z")
+                    assert result.microsecond == expected
+
+    def test_tstamp2time_raises_on_invalid_fractional_seconds(self):
+        for stamp in (
+            "2024-02-29T12:34:56.123456+05:30",
+            "2024-02-29T12:34:56.123456-05:00",
+            "20240229T123456.123456+0530",
+            "2024-02-29T12:34:56.1234567abcZ",
+        ):
+            with self.subTest(stamp=stamp):
+                self.assertRaises(ValueError, tstamp2time, stamp)
