@@ -108,7 +108,7 @@ def get_matches(path, patterns, all_matches=False):
         return False
 
     path = fileutils.as_posixpath(path).lower()
-    pathstripped = path.lstrip("/0")
+    pathstripped = path.lstrip("/")
     if not pathstripped:
         return False
 
