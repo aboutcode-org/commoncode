@@ -94,3 +94,10 @@ class FilesetTest(commoncode.testcase.FileBasedTesting):
 
         patterns = ("*/.svn/*",)
         assert fileset.get_matches("home/common/tools/elf/.svn/", patterns)
+
+    def test_includes_excludes_parses_mixed_patterns(self):
+        included, excluded = fileset.includes_excludes(
+            ["  src/*  ", "!src/*.tmp", "# comment", ""], ".scanignore"
+        )
+        assert included == {"src/*": ".scanignore"}
+        assert excluded == {"src/*.tmp": ".scanignore"}
