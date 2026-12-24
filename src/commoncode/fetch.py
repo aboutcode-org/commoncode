@@ -8,6 +8,7 @@
 
 import logging
 import os
+from urllib import request
 
 import requests
 from requests.exceptions import ConnectionError
@@ -53,18 +54,9 @@ def download_url(url, file_name=None, verify=True, timeout=10):
 
 
 def ping_url(url):
-    """
-    Return True is `url` is reachable.
-    """
+    """Return True if the URL is reachable."""
     try:
-        from urlib.request import urlopen
-    except ImportError:
-        from urllib2 import urlopen
-
-    # FIXME: if there is no 200 HTTP status, then the ULR may not be reachable.
-    try:
-        urlopen(url)
-    except Exception:
+        with request.urlopen(url):
+            return True
+    except (OSError, ValueError):
         return False
-    else:
-        return True
