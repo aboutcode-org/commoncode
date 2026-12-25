@@ -5,10 +5,32 @@
 # See https://github.com/aboutcode-org/commoncode for support or download.
 # See https://aboutcode.org for more information about nexB OSS projects.
 #
-
+import pytest
 from unittest import TestCase
-
 from commoncode import paths
+
+# Check to see if illegal Windows filenames are properly handled
+@pytest.mark.parametrize("illegal_window_name",paths.ILLEGAL_WINDOWS_NAMES)
+def test_portable_namethingy(illegal_window_name):
+    # Rename files with names that are illegal on Windows
+    expected = f"{illegal_window_name}_"
+    assert paths.portable_filename(illegal_window_name) == expected
+
+    # Allow files with names that are illegal on Windows
+    assert (
+        paths.portable_filename(illegal_window_name, posix_only=True) == illegal_window_name
+    )
+
+# Check to see if the posix_only option does and does not replace
+# punctuation characters that are illegal in Windows filenames
+@pytest.mark.parametrize("valid_posix_path_char",paths.posix_legal_punctuation)
+def test_path_thingy(valid_posix_path_char):
+    test_name = f"test{valid_posix_path_char}"
+    assert paths.portable_filename(test_name, posix_only=True) == test_name
+    if valid_posix_path_char not in paths.legal_punctuation:
+        expected = f"test_"
+        assert paths.portable_filename(test_name) == expected
+    
 
 
 class TestPortablePath(TestCase):
@@ -161,26 +183,6 @@ class TestPortablePath(TestCase):
         # Unicode name are transliterated:
         expected = "This_contain_UMLAUT_umlauts.txt"
         assert paths.portable_filename("This contain UMLAUT \xfcml\xe4uts.txt") == expected
-
-        # Check to see if illegal Windows filenames are properly handled
-        for illegal_window_name in paths.ILLEGAL_WINDOWS_NAMES:
-            # Rename files with names that are illegal on Windows
-            expected = f"{illegal_window_name}_"
-            assert paths.portable_filename(illegal_window_name) == expected
-
-            # Allow files with names that are illegal on Windows
-            assert (
-                paths.portable_filename(illegal_window_name, posix_only=True) == illegal_window_name
-            )
-
-        # Check to see if the posix_only option does and does not replace
-        # punctuation characters that are illegal in Windows filenames
-        for valid_posix_path_char in paths.posix_legal_punctuation:
-            test_name = f"test{valid_posix_path_char}"
-            assert paths.portable_filename(test_name, posix_only=True) == test_name
-            if valid_posix_path_char not in paths.legal_punctuation:
-                expected = f"test_"
-                assert paths.portable_filename(test_name) == expected
 
 
 class TestCommonPath(TestCase):
