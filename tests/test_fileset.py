@@ -94,3 +94,10 @@ class FilesetTest(commoncode.testcase.FileBasedTesting):
 
         patterns = ("*/.svn/*",)
         assert fileset.get_matches("home/common/tools/elf/.svn/", patterns)
+
+
+def test_get_matches_preserves_leading_zeros():
+    assert fileset.get_matches("001.txt", ["001.txt"]) == "001.txt"
+    assert fileset.get_matches("/0/src/main.c", ["0/src/*"]) == "0/src/*"
+    assert not fileset.get_matches("/0/src/main.c", ["src/*"])
+    assert fileset.get_matches("0", ["0"]) == "0"
