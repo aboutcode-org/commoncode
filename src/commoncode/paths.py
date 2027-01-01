@@ -10,6 +10,7 @@ import ntpath
 import posixpath
 import re
 from os.path import commonprefix
+from pathlib import PurePosixPath
 
 from commoncode.fileutils import as_posixpath
 from commoncode.fileutils import as_winpath
@@ -102,16 +103,10 @@ def resolve(path, posix=True):
 
     pathmod, path_sep = path_handlers(path, posix)
 
-    path = path.strip(path_sep)
-    segments = [s.strip() for s in path.split(path_sep) if s.strip()]
-
-    # remove empty (// or ///) or blank (space only) or single dot segments
-    segments = [s for s in segments if s and s != "."]
-
-    path = path_sep.join(segments)
-
-    # resolves . dot, .. dotdot
-    path = pathmod.normpath(path)
+    # PurePosixPath drops empty and "." segments without treating an embedded
+    # Windows drive as a new root. Leave ".." to the platform-specific normpath.
+    segments = [s.strip() for s in path.split(path_sep)]
+    path = pathmod.normpath(PurePosixPath(*segments))
 
     segments = path.split(path_sep)
 

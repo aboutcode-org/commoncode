@@ -59,6 +59,9 @@ class TestPortablePath(TestCase):
         expected = "includes/webform.components.inc"
         assert test == expected
 
+    def test_safe_path_windows_style_relative_bytes(self):
+        assert paths.safe_path(rb"..\ foo \.\bar") == "dotdot/foo/bar"
+
     def test_safe_path_windows_style_absolute_trailing_slash(self):
         test = paths.safe_path("\\includes\\webform.components.inc\\")
         expected = "includes/webform.components.inc"
@@ -119,6 +122,13 @@ class TestPortablePath(TestCase):
         test = paths.resolve("C:\\..\\./drupal.js")
         expected = "C/drupal.js"
         assert test == expected
+
+    def test_resolve_ignores_blank_and_dot_segments(self):
+        assert paths.resolve("/ a // b / . /   / .. / c /") == "a/c"
+        assert paths.resolve("./ . //  /./") == "."
+
+    def test_resolve_preserves_embedded_windows_drive(self):
+        assert paths.resolve(r"C:\foo\D:\bar") == "C/foo/D:/bar"
 
     def test_resolve_2(self):
         test = paths.resolve("\\includes\\..\\webform.components.inc\\")
